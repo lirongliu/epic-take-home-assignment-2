@@ -1,0 +1,48 @@
+name: epiq-intake
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: intake
+      POSTGRES_PASSWORD: intake
+      POSTGRES_DB: intake
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../intake_pipeline/storage/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intake -d intake"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  stub:
+    build:
+      context: ../..
+      dockerfile: src/environment/Dockerfile
+    environment:
+      STUB_HOST: 0.0.0.0
+    command: ["python", "intake", "stub"]
+    ports:
+      - "127.0.0.1:${STUB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  worker:
+    build:
+      context: ../..
+      dockerfile: src/environment/Dockerfile
+    command: ["python", "-m", "intake_pipeline.workers.worker"]
+    environment:
+      DATABASE_URL: postgresql://intake:intake@postgres:5432/intake
+      STUB_URL: http://stub:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+      stub:
+        condition: service_healthy
+    restart: "no"
+volumes:
+  postgres-data:

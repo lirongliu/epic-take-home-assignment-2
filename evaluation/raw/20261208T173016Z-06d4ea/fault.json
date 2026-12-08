@@ -1,0 +1,18 @@
+{
+  "name": "fault",
+  "runs": [],
+  "kill": null,
+  "overlap_observed": false,
+  "progress": [],
+  "worker_samples": [],
+  "timed_out": false,
+  "execution_error": "CalledProcessError: Command '['/Applications/Docker.app/Contents/Resources/bin/docker', 'compose', '-f', '/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/environment/compose.yaml', 'up', '--detach', '--no-build', '--pull', 'never', '--wait', '--wait-timeout', '120', '--scale', 'worker=4']' returned non-zero exit status 1.",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/intake_pipeline/evaluation/scenario.py\", line 134, in execute\n    await asyncio.to_thread(environment.up, 4)\n  File \"/Users/lirongliu/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/threads.py\", line 25, in to_thread\n    return await loop.run_in_executor(None, func_call)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/lirongliu/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/thread.py\", line 59, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/intake_pipeline/service/environment.py\", line 47, in up\n  File \"/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/intake_pipeline/service/environment.py\", line 34, in compose\n    return result.stdout\n  File \"/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/intake_pipeline/service/environment.py\", line 20, in docker\n    raise ValueError(\"Docker is not installed or cannot be found; install Docker with Compose\")\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/lirongliu/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/Applications/Docker.app/Contents/Resources/bin/docker', 'compose', '-f', '/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/environment/compose.yaml', 'up', '--detach', '--no-build', '--pull', 'never', '--wait', '--wait-timeout', '120', '--scale', 'worker=4']' returned non-zero exit status 1.\n",
+  "checks": [
+    {
+      "name": "execution_completed",
+      "passed": false,
+      "reason": "CalledProcessError: Command '['/Applications/Docker.app/Contents/Resources/bin/docker', 'compose', '-f', '/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/src/environment/compose.yaml', 'up', '--detach', '--no-build', '--pull', 'never', '--wait', '--wait-timeout', '120', '--scale', 'worker=4']' returned non-zero exit status 1."
+    }
+  ]
+}

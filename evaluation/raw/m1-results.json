@@ -1,0 +1,103 @@
+{
+  "checked_at": "2026-12-08 11:09:26.395287+00:00",
+  "scope": "M1 only",
+  "tests": {
+    "full_suite": 20,
+    "full_suite_seconds": 27.817,
+    "lease_tests": 3
+  },
+  "configuration": {
+    "workers": 4,
+    "lease_seconds": 5,
+    "heartbeat_seconds": 1,
+    "max_annotation_attempts": 5,
+    "http_timeout_seconds": 2,
+    "shared_annotation_slots": 2,
+    "stub_host_port": 18080
+  },
+  "runs": [
+    {
+      "run_id": "b2a6fc30-86d7-43b4-900b-03a70054423d",
+      "tenant": "m1-0a3936f814624269ac72694e28ed94f3",
+      "created_at": "2026-12-08 11:07:02.892548+00:00",
+      "seed": 42,
+      "size": 50,
+      "states": {
+        "pending": 0,
+        "processing": 0,
+        "succeeded": 48,
+        "empty_content": 1,
+        "decode_failed": 1,
+        "failed": 0
+      },
+      "attempts": 55,
+      "retries": 7,
+      "finished_at": "2026-12-08 11:07:08.270294+00:00"
+    },
+    {
+      "run_id": "54fa478d-8b6b-403e-af5f-4237d299608d",
+      "tenant": "m1-0a3936f814624269ac72694e28ed94f3",
+      "created_at": "2026-12-08 11:07:08.958349+00:00",
+      "seed": 42,
+      "size": 50,
+      "states": {
+        "pending": 0,
+        "processing": 0,
+        "succeeded": 48,
+        "empty_content": 1,
+        "decode_failed": 1,
+        "failed": 0
+      },
+      "attempts": 56,
+      "retries": 8,
+      "finished_at": "2026-12-08 11:07:14.304262+00:00"
+    },
+    {
+      "run_id": "05b886f6-c07d-4887-9532-7790ec951e70",
+      "tenant": "m1-0a3936f814624269ac72694e28ed94f3-other",
+      "created_at": "2026-12-08 11:07:14.639887+00:00",
+      "seed": 42,
+      "size": 50,
+      "states": {
+        "pending": 0,
+        "processing": 0,
+        "succeeded": 48,
+        "empty_content": 1,
+        "decode_failed": 1,
+        "failed": 0
+      },
+      "attempts": 56,
+      "retries": 8,
+      "finished_at": "2026-12-08 11:07:19.964315+00:00"
+    },
+    {
+      "run_id": "430adb0e-c633-4e2a-8588-6b2afc96226c",
+      "tenant": "m1-d42731c7f2d1424881083cb01e71f955",
+      "created_at": "2026-12-08 11:07:20.822426+00:00",
+      "seed": 43,
+      "size": 50,
+      "states": {
+        "pending": 0,
+        "processing": 0,
+        "succeeded": 0,
+        "empty_content": 1,
+        "decode_failed": 1,
+        "failed": 48
+      },
+      "attempts": 240,
+      "retries": 192,
+      "finished_at": "2026-12-08 11:07:26.522777+00:00"
+    }
+  ],
+  "restart_persistence": {
+    "passed": true,
+    "run_id": "b2a6fc30-86d7-43b4-900b-03a70054423d"
+  },
+  "lifecycle": {
+    "setup_passed": true,
+    "reset_clears_state": true,
+    "reset_workers_2": true,
+    "up_default_workers_4": true,
+    "up_preserves_container_ids": true
+  }
+}
