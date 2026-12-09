@@ -1,0 +1,16 @@
+{
+  "python": "3.12.14",
+  "venv_recreated": true,
+  "system_site_packages": false,
+  "host_stub_port": 18080,
+  "packages": {
+    "aiohttp": "3.14.5",
+    "psycopg": "3.3.10",
+    "psycopg-binary": "3.3.10",
+    "pytest": "9.2.0",
+    "ruff": "0.17.6"
+  },
+  "pip_check": "passed",
+  "tests": 38,
+  "tests_passed": true
+}

@@ -208,6 +208,12 @@ async def finish(item: dict, state: str, *, text=None, annotation=None, error=No
         )
         if cursor.rowcount != 1:
             raise LostLease()
+        # Completion of ownership and the item transition commit together, including retries.
+        await conn.execute(
+            """UPDATE work_claims SET finished_at=clock_timestamp()
+               WHERE tenant=%s AND item_id=%s AND owner_token=%s""",
+            (item["tenant"], item["item_id"], item["owner_token"]),
+        )
         if state == "pending":
             await conn.execute(
                 """UPDATE annotation_attempts a SET retry_delay=%s, retry_at=i.next_attempt_at

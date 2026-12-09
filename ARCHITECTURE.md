@@ -104,10 +104,12 @@ requests. Pipeline workers access the stub only over HTTP, never by importing it
 recreates the database volume and resets stub counters/sequences. Both have four
 worker processes, fixed 150 ms latency, every seventh admitted request failing, and
 capacity two. The fault execution alone kills a worker after both tenants show
-progress while both are unfinished. The target item row is locked during dispatch,
-so completion cannot race the assertion that the killed worker owns nonterminal work.
+progress while both are unfinished. Victim selection does not lock or pause the worker.
+Afterward, an unfinished victim claim, a different worker's takeover, and terminal
+item state must be present in the database. A selection/kill race fails the assertions.
 
-`work_claims` records ownership and actual processing start. `annotation_attempts`
+`work_claims` records ownership, actual processing start, and claim completion.
+Claim completion commits atomically with the item transition, including scheduled retries. `annotation_attempts`
 records reservations, observed HTTP status, and committed retry timing. NULL status
 means unknown; it does not prove a request was sent. `evaluation/checks.py` checks
 captured evidence and leaves every failed requirement failed. Post-kill Docker

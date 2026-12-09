@@ -1,0 +1,43 @@
+test_cli_round_trip (test_corpus.CorpusTests.test_cli_round_trip) ... ok
+test_counts_duplicates_and_manifest_for_every_supported_size (test_corpus.CorpusTests.test_counts_duplicates_and_manifest_for_every_supported_size) ... ok
+test_determinism_and_tenant_independence (test_corpus.CorpusTests.test_determinism_and_tenant_independence) ... ok
+test_formats_and_edge_cases (test_corpus.CorpusTests.test_formats_and_edge_cases) ... ok
+test_invalid_arguments (test_corpus.CorpusTests.test_invalid_arguments) ... ok
+test_write_verify_and_force (test_corpus.CorpusTests.test_write_verify_and_force) ... ok
+test_default_does_not_retry_mutations (test_environment.DockerReadTests.test_default_does_not_retry_mutations) ... ok
+test_other_errors_are_not_retried (test_environment.DockerReadTests.test_other_errors_are_not_retried) ... ok
+test_persistent_disconnect_fails_after_three_reads (test_environment.DockerReadTests.test_persistent_disconnect_fails_after_three_reads) ... ok
+test_transient_disconnect_recovers (test_environment.DockerReadTests.test_transient_disconnect_recovers) ... ok
+test_attempt_budget_and_sequence_are_checked (test_evaluation.EvaluationTests.test_attempt_budget_and_sequence_are_checked) ... ok
+test_retry_timing_and_policy_are_checked (test_evaluation.EvaluationTests.test_retry_timing_and_policy_are_checked) ... ok
+test_unexplained_billing_is_not_a_pass (test_evaluation.EvaluationTests.test_unexplained_billing_is_not_a_pass) ... ok
+test_unknown_attempt_can_be_billed_or_unbilled (test_evaluation.EvaluationTests.test_unknown_attempt_can_be_billed_or_unbilled) ... ok
+test_abandoned_claim_is_recovered_and_item_finishes (test_evaluation.RecoveryEvidenceTests.test_abandoned_claim_is_recovered_and_item_finishes) ... ok
+test_finished_victim_is_a_selection_kill_race (test_evaluation.RecoveryEvidenceTests.test_finished_victim_is_a_selection_kill_race) ... ok
+test_missing_victim_is_not_evidence_of_abandonment (test_evaluation.RecoveryEvidenceTests.test_missing_victim_is_not_evidence_of_abandonment) ... ok
+test_processing_is_not_terminal_completion (test_evaluation.RecoveryEvidenceTests.test_processing_is_not_terminal_completion) ... ok
+test_takeover_requires_same_item_and_tenant_and_different_worker (test_evaluation.RecoveryEvidenceTests.test_takeover_requires_same_item_and_tenant_and_different_worker) ... ok
+test_expired_lease_cannot_be_renewed_or_write_results (test_leases.LeaseTests.test_expired_lease_cannot_be_renewed_or_write_results) ... ok
+test_finish_records_claim_completion_with_item_transition (test_leases.LeaseTests.test_finish_records_claim_completion_with_item_transition) ... ok
+test_old_token_cannot_write_or_reserve_after_reassignment (test_leases.LeaseTests.test_old_token_cannot_write_or_reserve_after_reassignment) ... ok
+test_renewal_keeps_ownership_and_extends_live_lease (test_leases.LeaseTests.test_renewal_keeps_ownership_and_extends_live_lease) ... ok
+test_retry_finishes_claim_but_expired_owner_cannot (test_leases.LeaseTests.test_retry_finishes_claim_but_expired_owner_cannot) ... ok
+test_end_to_end_queries_isolation_and_repeated_content (test_pipeline.PipelineTests.test_end_to_end_queries_isolation_and_repeated_content) ... ok
+test_rejects_manifest_mismatch_and_changed_bytes (test_pipeline.PipelineTests.test_rejects_manifest_mismatch_and_changed_bytes) ... ok
+test_retry_exhaustion_is_terminal (test_pipeline.PipelineTests.test_retry_exhaustion_is_terminal) ... ok
+test_errors_are_terminal_and_machine_readable (test_processing.ExtractionTests.test_errors_are_terminal_and_machine_readable) ... ok
+test_text_is_preserved (test_processing.ExtractionTests.test_text_is_preserved) ... ok
+test_annotations_are_stable_and_every_repeat_is_billed (test_stub_conformance.StubConformanceTests.test_annotations_are_stable_and_every_repeat_is_billed) ... ok
+test_capacity_rejections_are_billed_and_do_not_advance_failure_schedule (test_stub_conformance.StubConformanceTests.test_capacity_rejections_are_billed_and_do_not_advance_failure_schedule) ... ok
+test_default_failure_schedule_and_reset (test_stub_conformance.StubConformanceTests.test_default_failure_schedule_and_reset) ... ok
+test_disconnect_releases_slot_before_latency_expires (test_stub_conformance.StubConformanceTests.test_disconnect_releases_slot_before_latency_expires) ... ok
+test_invalid_json_and_content_type_are_not_billed (test_stub_conformance.StubConformanceTests.test_invalid_json_and_content_type_are_not_billed) ... ok
+test_invalid_payload_is_not_billed (test_stub_conformance.StubConformanceTests.test_invalid_payload_is_not_billed) ... ok
+test_invalid_reset_is_atomic (test_stub_conformance.StubConformanceTests.test_invalid_reset_is_atomic) ... ok
+test_jitter_sequence_replays_after_reset (test_stub_conformance.StubConformanceTests.test_jitter_sequence_replays_after_reset) ... ok
+test_latency_and_custom_server_failure (test_stub_conformance.StubConformanceTests.test_latency_and_custom_server_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 29.187s
+
+OK

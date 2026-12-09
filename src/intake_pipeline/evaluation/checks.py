@@ -73,6 +73,33 @@ def retry_problems(items, attempts):
     return problems
 
 
+def recovery_evidence(kill, claims, items):
+    """Verify abandonment, takeover, and terminal completion without blocking the victim."""
+    victim = next((c for c in claims if c["owner_token"] == kill["item"]["owner_token"]), None)
+    abandoned = victim is not None and victim["finished_at"] is None
+    recovered = [
+        c for c in claims
+        if c["tenant"] == kill["item"]["tenant"]
+        and c["item_id"] == kill["item"]["item_id"]
+        and c["owner_token"] != kill["item"]["owner_token"]
+        and c["worker_id"] != kill["item"]["worker_id"]
+        and c["claimed_at"] >= kill["at"]
+        and c["processing_started_at"] is not None
+        and c["processing_started_at"] >= kill["at"]
+    ]
+    seconds = min(
+        ((c["processing_started_at"] - kill["at"]).total_seconds() for c in recovered),
+        default=None,
+    )
+    terminal = any(
+        row["tenant"] == kill["item"]["tenant"]
+        and row["item_id"] == kill["item"]["item_id"]
+        and row["state"] in ("succeeded", "empty_content", "decode_failed", "failed")
+        for row in items
+    )
+    return abandoned, seconds, bool(recovered) and terminal
+
+
 def evaluate(result, expected):
     """Check captured evidence against corpus expectations and mandatory requirements.
 
@@ -194,10 +221,19 @@ def evaluate(result, expected):
     )
     if result["name"] == "fault":
         kill = result["kill"]
+        abandoned, seconds, completed = (
+            recovery_evidence(kill, result["claims"], rows) if kill else (False, None, False)
+        )
         check(
-            "kill_owned_nonterminal_item",
-            kill is not None and kill["item"]["state"] == "processing",
-            "Target row was locked and verified processing while SIGKILL was dispatched",
+            "victim_claim_unfinished",
+            abandoned,
+            "Victim claim has no committed finish"
+            if abandoned else "No unfinished victim claim: selection/kill race or missing evidence",
+        )
+        check(
+            "recovered_item_terminal",
+            completed,
+            f"Different worker took over the selected item and it reached a terminal state: {completed}",
         )
         check(
             "kill_during_overlap",
@@ -219,23 +255,8 @@ def evaluate(result, expected):
                 )
                 for sample in after
             )
-            # Recovery means processing actually started under a different owner/worker.
-            recovered = [
-                c
-                for c in result["claims"]
-                if c["item_id"] == kill["item"]["item_id"]
-                and c["owner_token"] != kill["item"]["owner_token"]
-                and c["worker_id"] != kill["item"]["worker_id"]
-                and c["processing_started_at"] is not None
-                and c["processing_started_at"] >= kill["at"]
-            ]
-            # Starting at dispatch includes Docker kill latency in the recovery bound.
-            seconds = min(
-                ((c["processing_started_at"] - kill["at"]).total_seconds() for c in recovered),
-                default=None,
-            )
         else:
-            dead, seconds = False, None
+            dead = False
         result["recovery_seconds"] = seconds
         check(
             "worker_stays_dead_unreplaced",
@@ -244,7 +265,7 @@ def evaluate(result, expected):
         )
         check(
             "recovery_within_10_seconds",
-            seconds is not None and 0 <= seconds <= 10,
+            abandoned and seconds is not None and 0 <= seconds <= 10,
             f"Kill dispatch to processing start on a different worker: {seconds} seconds",
         )
     else:

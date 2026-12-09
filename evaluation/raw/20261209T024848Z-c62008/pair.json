@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "name": "paired_control_configuration",
+      "passed": true,
+      "reason": "Same corpora/settings from fresh state; only fault execution injects SIGKILL"
+    }
+  ],
+  "explanation": "Control billed 1,045; fault billed 1,046; delta +1. The difference is +1 billed disconnects. Control: 1,045 recorded responses, 0 attempts without a recorded response, and 0 successful calls without a saved item result. Fault: 1,045 recorded responses, 1 attempts without a recorded response, and 0 successful calls without a saved item result. Unknown attempts are not individually assumed billed; counters bound the total.",
+  "passed": true
+}

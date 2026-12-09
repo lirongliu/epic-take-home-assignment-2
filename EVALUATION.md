@@ -16,19 +16,19 @@ Five total attempts, HTTP timeout 2 s, jittered backoff 0.25–2 s; uncertain pe
 
 | Execution | Seconds | Items/s | Attempts | Retries | Billed | Recovery s |
 |---|---:|---:|---:|---:|---:|---:|
-| control | 96.755 | 9.302 | 1045 | 149 | 1045 | — |
-| fault | 97.799 | 9.203 | 1046 | 150 | 1046 | 3.691653 |
+| control | 98.053 | 9.179 | 1045 | 149 | 1045 | — |
+| fault | 99.240 | 9.069 | 1046 | 150 | 1046 | 4.045239 |
 
 ## Paired billing
 
-Control billed 1045; fault billed 1046; delta +1. The delta decomposes into these server outcomes: {'successful_calls': 1, 'server_error_calls': 0, 'over_capacity_calls': 0, 'disconnected_calls': 0}. Control accounting: {'known_responses': 1045, 'unknown_attempts': 0, 'billed_without_recorded_response': 0, 'unbilled_reservations': 0, 'problems': [], 'successful_calls_without_saved_result': 0}. Fault accounting: {'known_responses': 1046, 'unknown_attempts': 0, 'billed_without_recorded_response': 0, 'unbilled_reservations': 0, 'problems': [], 'successful_calls_without_saved_result': 1}. Successful calls without a saved result represent repeated/lost successful work; disconnected calls remain billed. Reservations without a recorded HTTP response remain individually uncertain, even when aggregate counters reveal how many were billed.
+Control billed 1,045; fault billed 1,046; delta +1. The difference is +1 billed disconnects. Control: 1,045 recorded responses, 0 attempts without a recorded response, and 0 successful calls without a saved item result. Fault: 1,045 recorded responses, 1 attempts without a recorded response, and 0 successful calls without a saved item result. Unknown attempts are not individually assumed billed; counters bound the total.
 
 ## Assertions
 
 ### Control
 
-- `8f883898-2c88-4049-bffb-0a2afee5ff18` (tenant-a): `{'pending': 0, 'processing': 0, 'succeeded': 498, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
-- `db88087d-1d17-4aab-bc83-4e2ccf989f59` (tenant-b): `{'pending': 0, 'processing': 0, 'succeeded': 398, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
+- `5a7fa433-71eb-4fb2-861c-15ca7b1eee92` (tenant-a): `{'pending': 0, 'processing': 0, 'succeeded': 498, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
+- `1de079b8-252d-4f81-b4b6-dcf4f25d0112` (tenant-b): `{'pending': 0, 'processing': 0, 'succeeded': 398, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
 
 Stub counters: `{'billed_calls': 1045, 'admitted_calls': 1045, 'current_in_flight': 0, 'max_in_flight': 2, 'server_error_calls': 149, 'over_capacity_calls': 0, 'successful_calls': 896, 'disconnected_calls': 0}`
 
@@ -47,10 +47,10 @@ Stub counters: `{'billed_calls': 1045, 'admitted_calls': 1045, 'current_in_fligh
 
 ### Fault
 
-- `d17d4d7f-f83d-445b-95bb-3708dc536db6` (tenant-a): `{'pending': 0, 'processing': 0, 'succeeded': 498, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
-- `1544f568-fea2-4b15-a9ca-6ee3d73ca049` (tenant-b): `{'pending': 0, 'processing': 0, 'succeeded': 398, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
+- `b4fa1572-c84f-4281-96b6-bf1522d12d4b` (tenant-a): `{'pending': 0, 'processing': 0, 'succeeded': 498, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
+- `04c47314-3556-43dc-b9f4-fce59f487a2e` (tenant-b): `{'pending': 0, 'processing': 0, 'succeeded': 398, 'empty_content': 1, 'decode_failed': 1, 'failed': 0}`
 
-Stub counters: `{'billed_calls': 1046, 'admitted_calls': 1046, 'current_in_flight': 0, 'max_in_flight': 2, 'server_error_calls': 149, 'over_capacity_calls': 0, 'successful_calls': 897, 'disconnected_calls': 0}`
+Stub counters: `{'billed_calls': 1046, 'admitted_calls': 1046, 'current_in_flight': 0, 'max_in_flight': 2, 'server_error_calls': 149, 'over_capacity_calls': 0, 'successful_calls': 896, 'disconnected_calls': 1}`
 
 - PASS — **four_independent_workers**: Four distinct live worker containers, with automatic restart disabled
 - PASS — **fresh_state**: Pipeline records and stub counters start at zero
@@ -62,20 +62,23 @@ Stub counters: `{'billed_calls': 1046, 'admitted_calls': 1046, 'current_in_fligh
 - PASS — **tenant_negative_lookups**: Both item and run lookups reject the other tenant
 - PASS — **shared_capacity**: Observed peak=2; capacity rejections=0
 - PASS — **retry_policy**: Attempt cap, sequence and scheduled backoff; 0 violations
-- PASS — **billing_reconciliation**: Billed=1046; known responses=1046; unknown attempts=0; saved successes=896
-- PASS — **kill_owned_nonterminal_item**: Target row was locked and verified processing while SIGKILL was dispatched
+- PASS — **billing_reconciliation**: Billed=1046; known responses=1045; unknown attempts=1; saved successes=896
+- PASS — **victim_claim_unfinished**: Victim claim has no committed finish
+- PASS — **recovered_item_terminal**: Different worker took over the selected item and it reached a terminal state: True
 - PASS — **kill_during_overlap**: Both runs had unfinished items before and after the kill
 - PASS — **worker_stays_dead_unreplaced**: Same four container identities; killed container exit 137; three live survivors in every post-kill sample
-- PASS — **recovery_within_10_seconds**: Kill dispatch to processing start on a different worker: 3.691653 seconds
+- PASS — **recovery_within_10_seconds**: Kill dispatch to processing start on a different worker: 4.045239 seconds
 
 - PASS — **paired_control_configuration**: Same corpora/settings from fresh state; only fault execution injects SIGKILL
 
 ## Evidence and limits
 
-Raw execution data and logs: `evaluation/raw/20261208T173541Z-214fac/`.
+Raw execution data and logs: `evaluation/raw/20261209T024848Z-c62008/`.
 Each JSON contains item results, claims, attempts, progress snapshots, worker identities,
-timestamps, counters, and assertion reasons. The killed row is locked while SIGKILL is
-dispatched. Recovery is measured conservatively from dispatch to a different worker's
+timestamps, counters, and assertion reasons. Victim selection takes no row lock.
+The victim claim must remain unfinished, another worker must take over the same item,
+and that item must reach a terminal state. A selection/kill race fails these checks.
+Recovery is measured conservatively from dispatch to a different worker's
 recorded processing start; the killed container remains stopped without replacement.
 
 A NULL attempt HTTP status means unknown, not necessarily billed. Under the isolated
@@ -84,4 +87,8 @@ unknown reservations. The server can bill a call whose response never reaches du
 
 This validates local SIGKILL behavior, not network partitions, paused-worker resumption,
 database failover, or production scale. Exactly-once billing is not claimed.
-Prior M1 evidence remains under evaluation/raw/m1-*. Agent traces still need privacy review/export.
+Due retries wait behind fresh items within a tenant; takeover can be fast while a later retry
+waits about 85 seconds. Next improvement: prioritize due retries after abandoned work.
+
+Historical failures and superseded locked-kill results: [evaluation history](evaluation/README.md).
+Prior M1 evidence remains under evaluation/raw/m1-*. Redacted traces and gaps: [trace index](traces/README.md).

@@ -11,7 +11,7 @@ and evidence-backed assertions. See EVALUATION.md for the latest measured verdic
 
 ## Prerequisites and setup
 
-- Python 3.11 or newer (use the existing Python 3.12 `.venv` on this machine).
+- Python 3.11 or newer.
 - Docker with Compose, running. The CLI also finds Docker Desktop at its usual macOS path.
 - Free host ports 55432 for PostgreSQL and 8080 for the stub.
 
@@ -28,7 +28,7 @@ idempotent and preserves data; `down` removes this Compose project's containers
 AND database volume. `reset --workers 4` is `down` followed by `up`, giving a clean
 slate. Both `up` and `reset` default to four workers.
 
-Port 8080 was already occupied during development, so verification used:
+If port 8080 is occupied, choose another host port:
 
 ```sh
 STUB_PORT=18080 ./intake up --workers 4
@@ -48,7 +48,7 @@ No external service is contacted during processing. Runtime dependencies are
 - `src/environment/`: local environment definitions and lifecycle support.
 - `tests/`: HTTP-only stub conformance suite and focused pipeline tests.
 - `evaluation/raw/`: M1 evidence and timestamped M2 control/fault records and logs.
-- `traces/`: reviewed, privacy-redacted agent session exports.
+- `traces/`: redacted agent session exports, coverage, and documented gaps.
 - `DECISIONS.md`, `ARCHITECTURE.md`, `EVALUATION.md`: design and evidence.
 
 ## Corpus generation
@@ -105,8 +105,7 @@ source .venv/bin/activate
 ```
 
 The stub is one aiohttp process with one asyncio event loop. Stop it with Ctrl+C.
-The local `.venv` was created with Python 3.12; the system `python3` on this machine
-is 3.10, so use the activated environment for the stub.
+Use the virtual environment created in the setup steps for all CLI commands.
 
 ```sh
 curl -s http://localhost:8080/healthz
@@ -267,8 +266,11 @@ submissions or the conformance suite. It generates temporary corpora with fixed 
 Both executions start with four workers, fixed 150 ms latency, failure every seventh
 admitted request, and capacity two. Only the fault execution sends SIGKILL. The second
 corpus is submitted while at least 25% of the first is unfinished. The fault waits
-for overlapping progress and locks the owned item during kill dispatch, preventing
-a race with terminal completion. The worker remains stopped and unreplaced.
+for overlapping progress, selects an active item without locking it, and sends SIGKILL.
+The database must show that the victim claim never finished, a different worker
+started processing that item within ten seconds, and the item eventually became terminal.
+If the victim finishes before the kill, the scenario fails rather than killing another
+worker. The worker remains stopped and unreplaced.
 
 Each mandatory assertion prints PASS/FAIL and a reason. Exit status is zero only
 when both executions and the paired checks pass. A 300-second per-execution watchdog
@@ -298,7 +300,16 @@ separately for the required 900-item control and 900-item fault executions.
 
 ## Unmet requirements and limitations
 
-Agent traces still need review and export before submission. No additional
+Historical failures, fixes, and superseded measurements are summarized in
+[evaluation/README.md](evaluation/README.md); failed evidence is retained.
+
+Due retries currently wait behind fresh items within a tenant. Abandoned work has
+priority, but a later retry can wait about 85 seconds in the required profile.
+This is a known latency limitation; the next improvement is to prioritize eligible
+retries after abandoned work while preserving fairness between tenants.
+
+Agent trace coverage and unavailable sessions are documented in [traces/README.md](traces/README.md).
+No additional
 kill-phase matrix, network-partition test, or production-scale evaluation is claimed.
 
 This is a small local implementation: input bytes reside in PostgreSQL, each DB

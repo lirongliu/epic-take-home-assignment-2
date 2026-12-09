@@ -55,6 +55,7 @@ CREATE TABLE work_claims (
     worker_id text NOT NULL,
     claimed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
     processing_started_at timestamptz,
+    finished_at timestamptz,
     FOREIGN KEY (tenant, item_id) REFERENCES items (tenant, item_id) ON DELETE CASCADE
 );
 CREATE TABLE annotation_attempts (

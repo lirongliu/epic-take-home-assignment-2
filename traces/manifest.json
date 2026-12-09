@@ -1,0 +1,78 @@
+[
+  {
+    "filename": "rollout-2026-12-08T04-57-33-01a25516-4aa6-7a43-8248-1bdd1fa60dfa.jsonl",
+    "agent": "Codex",
+    "models": [
+      "gpt-6-astra"
+    ],
+    "kind": "project conversation",
+    "first_timestamp": "2026-12-08T10:00:09.948Z",
+    "last_timestamp": "2026-12-09T02:29:59.621Z",
+    "records": 1605,
+    "sha256": "36132845e0d0a5463d0223762654e3da6a61bcaee6d3c9a8a221521283b7ae95",
+    "redactions": {
+      "account, machine identifier or credential": 2,
+      "home directory": 2396,
+      "environment instructions or tool metadata": 708,
+      "system/developer environment instructions": 18,
+      "local environment context": 2,
+      "application state and unrelated UI context": 3,
+      "opaque encrypted content": 128,
+      "personal identifier": 128,
+      "local database password": 5,
+      "URL credentials": 20,
+      "email address": 6,
+      "personal temporary directory": 6
+    }
+  },
+  {
+    "filename": "rollout-2026-12-08T05-23-06-01a2552d-abb7-7fa2-b283-0d3552e363f3.jsonl",
+    "agent": "Codex",
+    "models": [
+      "codex-auto-review"
+    ],
+    "kind": "approval review",
+    "first_timestamp": "2026-12-08T10:23:06.225Z",
+    "last_timestamp": "2026-12-08T17:19:15.210Z",
+    "records": 264,
+    "sha256": "e9975be372cdf352cdb8792a2ed25e0585b332a2071c203a0e3ce2d572504c74",
+    "redactions": {
+      "account, machine identifier or credential": 2,
+      "home directory": 1011,
+      "environment instructions or tool metadata": 115,
+      "system/developer environment instructions": 4,
+      "local environment context": 1,
+      "application state and unrelated UI context": 1,
+      "opaque encrypted content": 44,
+      "personal identifier": 32,
+      "URL credentials": 2,
+      "email address": 4,
+      "personal temporary directory": 4
+    }
+  },
+  {
+    "filename": "rollout-2026-12-08T12-30-54-01a256b5-5553-75d1-88f4-288cb67db9ef.jsonl",
+    "agent": "Codex",
+    "models": [
+      "codex-auto-review"
+    ],
+    "kind": "approval review",
+    "first_timestamp": "2026-12-08T17:30:54.165Z",
+    "last_timestamp": "2026-12-09T01:43:13.603Z",
+    "records": 55,
+    "sha256": "22fe3f10d43adce112e45c3cf37e0c7ef4888870ed33b0bfbcc334eca5436eaf",
+    "redactions": {
+      "account, machine identifier or credential": 2,
+      "home directory": 246,
+      "environment instructions or tool metadata": 25,
+      "system/developer environment instructions": 4,
+      "local environment context": 1,
+      "application state and unrelated UI context": 1,
+      "opaque encrypted content": 9,
+      "personal identifier": 8,
+      "local database password": 1,
+      "URL credentials": 1,
+      "email address": 1
+    }
+  }
+]

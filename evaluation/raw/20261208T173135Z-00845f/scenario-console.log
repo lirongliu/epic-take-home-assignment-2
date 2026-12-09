@@ -71,7 +71,7 @@ M2 evidence: evaluation/raw/20261208T173135Z-00845f
  Container epiq-intake-worker-2 Healthy 
  Container epiq-intake-worker-1 Healthy 
  Container epiq-intake-worker-3 Healthy 
-Docker status read disconnected; retry 1/2: Cannot connect to the Docker daemon at unix:///Users/lirongliu/.docker/run/docker.sock. Is the docker daemon running?
+Docker status read disconnected; retry 1/2: Cannot connect to the Docker daemon at unix://[REDACTED: home directory]/.docker/run/docker.sock. Is the docker daemon running?
 control: PASS four_independent_workers — Four distinct live worker containers, with automatic restart disabled
 control: PASS fresh_state — Pipeline records and stub counters start at zero
 control: PASS required_profile — 500 + 400 items, distinct seeds, 150 ms, failure every 7 admitted calls, capacity 2
@@ -173,4 +173,4 @@ fault: PASS worker_stays_dead_unreplaced — Same four container identities; kil
 fault: PASS recovery_within_10_seconds — Kill dispatch to processing start on a different worker: 3.777464 seconds
 pair: PASS paired_control_configuration — Same corpora/settings from fresh state; only fault execution injects SIGKILL
 Control billed 1045; fault billed 1046; delta +1. The delta decomposes into these server outcomes: {'successful_calls': 1, 'server_error_calls': 0, 'over_capacity_calls': 0, 'disconnected_calls': 0}. Control accounting: {'known_responses': 1045, 'unknown_attempts': 0, 'billed_without_recorded_response': 0, 'unbilled_reservations': 0, 'problems': [], 'successful_calls_without_saved_result': 0}. Fault accounting: {'known_responses': 1046, 'unknown_attempts': 0, 'billed_without_recorded_response': 0, 'unbilled_reservations': 0, 'problems': [], 'successful_calls_without_saved_result': 1}. Successful calls without a saved result represent repeated/lost successful work; disconnected calls remain billed. Reservations without a recorded HTTP response remain individually uncertain, even when aggregate counters reveal how many were billed.
-{"passed": true, "evidence": "/Users/lirongliu/Documents/ChatGPT/epiq-take-home-assignment 2/evaluation/raw/20261208T173135Z-00845f"}
+{"passed": true, "evidence": "[REDACTED: home directory]/Documents/ChatGPT/epiq-take-home-assignment 2/evaluation/raw/20261208T173135Z-00845f"}

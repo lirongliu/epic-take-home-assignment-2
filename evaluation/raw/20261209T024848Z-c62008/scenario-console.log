@@ -1,0 +1,176 @@
+M2 evidence: evaluation/raw/20261209T024848Z-c62008
+ Container epiq-intake-worker-3 Stopping 
+ Container epiq-intake-worker-4 Stopping 
+ Container epiq-intake-worker-1 Stopping 
+ Container epiq-intake-worker-2 Stopping 
+ Container epiq-intake-worker-3 Stopped 
+ Container epiq-intake-worker-3 Removing 
+ Container epiq-intake-worker-3 Removed 
+ Container epiq-intake-worker-2 Stopped 
+ Container epiq-intake-worker-2 Removing 
+ Container epiq-intake-worker-1 Stopped 
+ Container epiq-intake-worker-1 Removing 
+ Container epiq-intake-worker-2 Removed 
+ Container epiq-intake-worker-4 Stopped 
+ Container epiq-intake-worker-4 Removing 
+ Container epiq-intake-worker-1 Removed 
+ Container epiq-intake-worker-4 Removed 
+ Container epiq-intake-stub-1 Stopping 
+ Container epiq-intake-postgres-1 Stopping 
+ Container epiq-intake-stub-1 Stopped 
+ Container epiq-intake-stub-1 Removing 
+ Container epiq-intake-stub-1 Removed 
+ Container epiq-intake-postgres-1 Stopped 
+ Container epiq-intake-postgres-1 Removing 
+ Container epiq-intake-postgres-1 Removed 
+ Volume epiq-intake_postgres-data Removing 
+ Network epiq-intake_default Removing 
+ Volume epiq-intake_postgres-data Removed 
+ Network epiq-intake_default Removed 
+ Network epiq-intake_default Creating 
+ Volume epiq-intake_postgres-data Creating 
+ Volume epiq-intake_postgres-data Created 
+ Network epiq-intake_default Created 
+ Container epiq-intake-postgres-1 Creating 
+ Container epiq-intake-stub-1 Creating 
+ Container epiq-intake-stub-1 Created 
+ Container epiq-intake-postgres-1 Created 
+ Container epiq-intake-worker-4 Creating 
+ Container epiq-intake-worker-3 Creating 
+ Container epiq-intake-worker-2 Creating 
+ Container epiq-intake-worker-1 Creating 
+ Container epiq-intake-worker-1 Created 
+ Container epiq-intake-worker-2 Created 
+ Container epiq-intake-worker-4 Created 
+ Container epiq-intake-worker-3 Created 
+ Container epiq-intake-postgres-1 Starting 
+ Container epiq-intake-stub-1 Starting 
+ Container epiq-intake-postgres-1 Started 
+ Container epiq-intake-postgres-1 Waiting 
+ Container epiq-intake-stub-1 Started 
+ Container epiq-intake-stub-1 Waiting 
+ Container epiq-intake-stub-1 Healthy 
+ Container epiq-intake-postgres-1 Healthy 
+ Container epiq-intake-worker-1 Starting 
+ Container epiq-intake-worker-1 Started 
+ Container epiq-intake-worker-2 Starting 
+ Container epiq-intake-worker-2 Started 
+ Container epiq-intake-worker-3 Starting 
+ Container epiq-intake-worker-3 Started 
+ Container epiq-intake-worker-4 Starting 
+ Container epiq-intake-worker-4 Started 
+ Container epiq-intake-stub-1 Waiting 
+ Container epiq-intake-worker-4 Waiting 
+ Container epiq-intake-worker-1 Waiting 
+ Container epiq-intake-worker-3 Waiting 
+ Container epiq-intake-worker-2 Waiting 
+ Container epiq-intake-postgres-1 Waiting 
+ Container epiq-intake-postgres-1 Healthy 
+ Container epiq-intake-stub-1 Healthy 
+ Container epiq-intake-worker-4 Healthy 
+ Container epiq-intake-worker-1 Healthy 
+ Container epiq-intake-worker-3 Healthy 
+ Container epiq-intake-worker-2 Healthy 
+control: PASS four_independent_workers — Four distinct live worker containers, with automatic restart disabled
+control: PASS fresh_state — Pipeline records and stub counters start at zero
+control: PASS required_profile — 500 + 400 items, distinct seeds, 150 ms, failure every 7 admitted calls, capacity 2
+control: PASS second_submission_timing — First run still had 500/500 nonterminal items after second submission
+control: PASS both_tenants_make_overlapping_progress — Observed both runs with terminal and nonterminal items in the same snapshot
+control: PASS all_items_terminate — 900 items captured; watchdog expired: False
+control: PASS per_item_contract_and_attribution — Checked hashes, text, annotation, edges, distinct UUIDs, tenant/run attribution; 0 mismatches
+control: PASS tenant_negative_lookups — Both item and run lookups reject the other tenant
+control: PASS shared_capacity — Observed peak=2; capacity rejections=0
+control: PASS retry_policy — Attempt cap, sequence and scheduled backoff; 0 violations
+control: PASS billing_reconciliation — Billed=1045; known responses=1045; unknown attempts=0; saved successes=896
+control: PASS control_has_no_worker_loss — All four workers stayed live in control samples
+ Container epiq-intake-worker-2 Stopping 
+ Container epiq-intake-worker-1 Stopping 
+ Container epiq-intake-worker-4 Stopping 
+ Container epiq-intake-worker-3 Stopping 
+ Container epiq-intake-worker-3 Stopped 
+ Container epiq-intake-worker-3 Removing 
+ Container epiq-intake-worker-3 Removed 
+ Container epiq-intake-worker-1 Stopped 
+ Container epiq-intake-worker-1 Removing 
+ Container epiq-intake-worker-1 Removed 
+ Container epiq-intake-worker-4 Stopped 
+ Container epiq-intake-worker-4 Removing 
+ Container epiq-intake-worker-4 Removed 
+ Container epiq-intake-worker-2 Stopped 
+ Container epiq-intake-worker-2 Removing 
+ Container epiq-intake-worker-2 Removed 
+ Container epiq-intake-postgres-1 Stopping 
+ Container epiq-intake-stub-1 Stopping 
+ Container epiq-intake-stub-1 Stopped 
+ Container epiq-intake-stub-1 Removing 
+ Container epiq-intake-stub-1 Removed 
+ Container epiq-intake-postgres-1 Stopped 
+ Container epiq-intake-postgres-1 Removing 
+ Container epiq-intake-postgres-1 Removed 
+ Network epiq-intake_default Removing 
+ Volume epiq-intake_postgres-data Removing 
+ Volume epiq-intake_postgres-data Removed 
+ Network epiq-intake_default Removed 
+ Network epiq-intake_default Creating 
+ Volume epiq-intake_postgres-data Creating 
+ Volume epiq-intake_postgres-data Created 
+ Network epiq-intake_default Created 
+ Container epiq-intake-stub-1 Creating 
+ Container epiq-intake-postgres-1 Creating 
+ Container epiq-intake-stub-1 Created 
+ Container epiq-intake-postgres-1 Created 
+ Container epiq-intake-worker-4 Creating 
+ Container epiq-intake-worker-2 Creating 
+ Container epiq-intake-worker-3 Creating 
+ Container epiq-intake-worker-1 Creating 
+ Container epiq-intake-worker-1 Created 
+ Container epiq-intake-worker-3 Created 
+ Container epiq-intake-worker-4 Created 
+ Container epiq-intake-worker-2 Created 
+ Container epiq-intake-postgres-1 Starting 
+ Container epiq-intake-stub-1 Starting 
+ Container epiq-intake-postgres-1 Started 
+ Container epiq-intake-postgres-1 Waiting 
+ Container epiq-intake-stub-1 Started 
+ Container epiq-intake-stub-1 Waiting 
+ Container epiq-intake-stub-1 Healthy 
+ Container epiq-intake-postgres-1 Healthy 
+ Container epiq-intake-worker-1 Starting 
+ Container epiq-intake-worker-1 Started 
+ Container epiq-intake-worker-2 Starting 
+ Container epiq-intake-worker-2 Started 
+ Container epiq-intake-worker-3 Starting 
+ Container epiq-intake-worker-3 Started 
+ Container epiq-intake-worker-4 Starting 
+ Container epiq-intake-worker-4 Started 
+ Container epiq-intake-postgres-1 Waiting 
+ Container epiq-intake-stub-1 Waiting 
+ Container epiq-intake-worker-2 Waiting 
+ Container epiq-intake-worker-4 Waiting 
+ Container epiq-intake-worker-1 Waiting 
+ Container epiq-intake-worker-3 Waiting 
+ Container epiq-intake-stub-1 Healthy 
+ Container epiq-intake-postgres-1 Healthy 
+ Container epiq-intake-worker-2 Healthy 
+ Container epiq-intake-worker-4 Healthy 
+ Container epiq-intake-worker-1 Healthy 
+ Container epiq-intake-worker-3 Healthy 
+fault: PASS four_independent_workers — Four distinct live worker containers, with automatic restart disabled
+fault: PASS fresh_state — Pipeline records and stub counters start at zero
+fault: PASS required_profile — 500 + 400 items, distinct seeds, 150 ms, failure every 7 admitted calls, capacity 2
+fault: PASS second_submission_timing — First run still had 500/500 nonterminal items after second submission
+fault: PASS both_tenants_make_overlapping_progress — Observed both runs with terminal and nonterminal items in the same snapshot
+fault: PASS all_items_terminate — 900 items captured; watchdog expired: False
+fault: PASS per_item_contract_and_attribution — Checked hashes, text, annotation, edges, distinct UUIDs, tenant/run attribution; 0 mismatches
+fault: PASS tenant_negative_lookups — Both item and run lookups reject the other tenant
+fault: PASS shared_capacity — Observed peak=2; capacity rejections=0
+fault: PASS retry_policy — Attempt cap, sequence and scheduled backoff; 0 violations
+fault: PASS billing_reconciliation — Billed=1046; known responses=1045; unknown attempts=1; saved successes=896
+fault: PASS victim_claim_unfinished — Victim claim has no committed finish
+fault: PASS recovered_item_terminal — Different worker took over the selected item and it reached a terminal state: True
+fault: PASS kill_during_overlap — Both runs had unfinished items before and after the kill
+fault: PASS worker_stays_dead_unreplaced — Same four container identities; killed container exit 137; three live survivors in every post-kill sample
+fault: PASS recovery_within_10_seconds — Kill dispatch to processing start on a different worker: 4.045239 seconds
+pair: PASS paired_control_configuration — Same corpora/settings from fresh state; only fault execution injects SIGKILL
+Control billed 1,045; fault billed 1,046; delta +1. The difference is +1 billed disconnects. Control: 1,045 recorded responses, 0 attempts without a recorded response, and 0 successful calls without a saved item result. Fault: 1,045 recorded responses, 1 attempts without a recorded response, and 0 successful calls without a saved item result. Unknown attempts are not individually assumed billed; counters bound the total.
+{"passed": true, "evidence": "[REDACTED: home directory]/Documents/ChatGPT/epiq-take-home-assignment 2/evaluation/raw/20261209T024848Z-c62008"}

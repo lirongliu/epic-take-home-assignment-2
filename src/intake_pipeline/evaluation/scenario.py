@@ -60,9 +60,10 @@ async def stub_request(session, method, endpoint, **kwargs):
 async def kill_owned_worker(runs, workers):
     """Kill a worker that owns unfinished work, or return None to try again later.
 
-    The row lock blocks terminal updates until SIGKILL is confirmed. It does not
-    stop the remote annotation request, so its billing outcome may still be unknown.
+    Selection does not lock or pause the worker. A selection/kill race is checked
+    afterward using durable claim completion and takeover records.
     """
+    before = await progress(runs)
     by_host = {w["hostname"]: w for w in workers if w["running"]}
     async with await db.connect() as conn:
         cursor = await conn.execute(
@@ -73,19 +74,22 @@ async def kill_owned_worker(runs, workers):
             WHERE i.state='processing' AND i.lease_until > clock_timestamp()
                 AND a.finished_at IS NULL
                 AND split_part(i.worker_id,':',1) = ANY(%s)
-            ORDER BY a.started_at DESC FOR UPDATE OF i SKIP LOCKED LIMIT 1
+            ORDER BY a.started_at DESC LIMIT 1
         """,
             (list(by_host),),
         )
         item = await cursor.fetchone()
         if item is None:
             return None
-        before = await progress(runs)
         # Use the database clock for both kill dispatch and the later recovery event.
         clock = await conn.execute("SELECT clock_timestamp() AS at")
         killed_at = (await clock.fetchone())["at"]
         target = by_host[item["worker_id"].split(":", 1)[0]]
-        worker = await asyncio.to_thread(environment.kill_worker, target["index"])
+        # Kill the recorded container directly; do not reselect or delay with another inspect.
+        await asyncio.to_thread(
+            environment.docker, "kill", "--signal", "SIGKILL", target["container_id"], capture=True
+        )
+        worker = {**target, "signal": "SIGKILL"}
         clock = await conn.execute("SELECT clock_timestamp() AS at")
         confirmed_at = (await clock.fetchone())["at"]
         after = await progress(runs)
@@ -260,6 +264,36 @@ async def execute(name: str, corpora: Path, output: Path):
     return result
 
 
+def billing_summary(control, fault):
+    """Explain the measured billing delta without inferring individual unknown outcomes."""
+    c, f = control["stub_stats"], fault["stub_stats"]
+    changes = [
+        f"{f[key] - c[key]:+d} {label}"
+        for key, label in (
+            ("successful_calls", "successful calls"),
+            ("server_error_calls", "server-error calls"),
+            ("over_capacity_calls", "capacity rejections"),
+            ("disconnected_calls", "billed disconnects"),
+        )
+        if f[key] != c[key]
+    ]
+    explanation = (
+        f"Control billed {c['billed_calls']:,}; fault billed {f['billed_calls']:,}; "
+        f"delta {f['billed_calls'] - c['billed_calls']:+d}. "
+        + ("The difference is " + ", ".join(changes) + ". " if changes
+           else "The server outcome counts are identical. ")
+    )
+    for result in (control, fault):
+        account = result["accounting"]
+        explanation += (
+            f"{result['name'].capitalize()}: {account['known_responses']:,} recorded responses, "
+            f"{account['unknown_attempts']} attempts without a recorded response, and "
+            f"{account['successful_calls_without_saved_result']} successful calls without "
+            "a saved item result. "
+        )
+    return explanation + "Unknown attempts are not individually assumed billed; counters bound the total."
+
+
 def report(results, pair, output):
     """Replace EVALUATION.md with the latest verdict and links to retained raw evidence."""
     lines = [
@@ -312,8 +346,10 @@ def report(results, pair, output):
         "",
         f"Raw execution data and logs: `{output.relative_to(environment.ROOT)}/`.",
         "Each JSON contains item results, claims, attempts, progress snapshots, worker identities,",
-        "timestamps, counters, and assertion reasons. The killed row is locked while SIGKILL is",
-        "dispatched. Recovery is measured conservatively from dispatch to a different worker's",
+        "timestamps, counters, and assertion reasons. Victim selection takes no row lock.",
+        "The victim claim must remain unfinished, another worker must take over the same item,",
+        "and that item must reach a terminal state. A selection/kill race fails these checks.",
+        "Recovery is measured conservatively from dispatch to a different worker's",
         "recorded processing start; the killed container remains stopped without replacement.",
         "",
         "A NULL attempt HTTP status means unknown, not necessarily billed. Under the isolated",
@@ -322,7 +358,11 @@ def report(results, pair, output):
         "",
         "This validates local SIGKILL behavior, not network partitions, paused-worker resumption,",
         "database failover, or production scale. Exactly-once billing is not claimed.",
-        "Prior M1 evidence remains under evaluation/raw/m1-*. Agent traces still need privacy review/export.",
+        "Due retries wait behind fresh items within a tenant; takeover can be fast while a later retry",
+        "waits about 85 seconds. Next improvement: prioritize due retries after abandoned work.",
+        "",
+        "Historical failures and superseded locked-kill results: [evaluation history](evaluation/README.md).",
+        "Prior M1 evidence remains under evaluation/raw/m1-*. Redacted traces and gaps: [trace index](traces/README.md).",
     ]
     failed = [(r["name"], c) for r in results for c in r["checks"] if not c["passed"]]
     failed += [("pair", c) for c in pair["checks"] if not c["passed"]]
@@ -368,25 +408,7 @@ async def run():
     ]
     # Attribute the billing delta to observed server outcomes, not assumed kill timing.
     if comparable:
-        c, f = control["stub_stats"]["billed_calls"], fault["stub_stats"]["billed_calls"]
-        delta_parts = {
-            key: fault["stub_stats"][key] - control["stub_stats"][key]
-            for key in (
-                "successful_calls",
-                "server_error_calls",
-                "over_capacity_calls",
-                "disconnected_calls",
-            )
-        }
-        explanation = (
-            f"Control billed {c}; fault billed {f}; delta {f - c:+d}. "
-            f"The delta decomposes into these server outcomes: {delta_parts}. "
-            f"Control accounting: {control.get('accounting')}. "
-            f"Fault accounting: {fault.get('accounting')}. "
-            "Successful calls without a saved result represent repeated/lost successful work; "
-            "disconnected calls remain billed. Reservations without a recorded HTTP response "
-            "remain individually uncertain, even when aggregate counters reveal how many were billed."
-        )
+        explanation = billing_summary(control, fault)
     else:
         explanation = (
             "The paired billed-call comparison is unavailable or invalid; see execution failures."

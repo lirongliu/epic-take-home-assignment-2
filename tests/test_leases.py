@@ -29,6 +29,10 @@ class LeaseTests(unittest.IsolatedAsyncioTestCase):
             """,
                 (self.item["item_id"], self.tenant, run_id, b"x", self.item["owner_token"]),
             )
+            await conn.execute(
+                "INSERT INTO work_claims (owner_token,tenant,item_id,worker_id) VALUES (%s,%s,%s,'test')",
+                (self.item["owner_token"], self.tenant, self.item["item_id"]),
+            )
         # Keep real workers away from this fixture, including when we expire its lease.
         self.guard = await db.connect()
         await self.guard.execute("SELECT 1 FROM tenants WHERE tenant=%s FOR UPDATE", (self.tenant,))
@@ -84,3 +88,36 @@ class LeaseTests(unittest.IsolatedAsyncioTestCase):
             await db.finish(self.item, "succeeded")
         with self.assertRaises(db.LostLease):
             await db.reserve_annotation(self.item)
+
+
+    async def test_finish_records_claim_completion_with_item_transition(self):
+        await db.finish(self.item, "succeeded", text="x")
+        async with await db.connect() as conn:
+            cursor = await conn.execute(
+                """SELECT i.state,c.finished_at FROM items i JOIN work_claims c
+                   ON i.item_id=c.item_id WHERE i.tenant=%s""", (self.tenant,),
+            )
+            row = await cursor.fetchone()
+        self.assertEqual(row["state"], "succeeded")
+        self.assertIsNotNone(row["finished_at"])
+
+    async def test_retry_finishes_claim_but_expired_owner_cannot(self):
+        async with await db.connect() as conn:
+            await conn.execute("UPDATE items SET lease_until='epoch' WHERE tenant=%s", (self.tenant,))
+        with self.assertRaises(db.LostLease):
+            await db.finish(self.item, "pending", delay=1)
+        async with await db.connect() as conn:
+            cursor = await conn.execute(
+                "SELECT finished_at FROM work_claims WHERE tenant=%s", (self.tenant,),
+            )
+            self.assertIsNone((await cursor.fetchone())["finished_at"])
+            await conn.execute(
+                "UPDATE items SET lease_until=clock_timestamp()+interval '60 seconds' WHERE tenant=%s",
+                (self.tenant,),
+            )
+        await db.finish(self.item, "pending", delay=1)
+        async with await db.connect() as conn:
+            cursor = await conn.execute(
+                "SELECT finished_at FROM work_claims WHERE tenant=%s", (self.tenant,),
+            )
+            self.assertIsNotNone((await cursor.fetchone())["finished_at"])

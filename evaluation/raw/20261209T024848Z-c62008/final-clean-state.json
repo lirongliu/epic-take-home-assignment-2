@@ -1,0 +1,20 @@
+{
+  "empty_database": {
+    "items": 0,
+    "runs": 0,
+    "claims": 0,
+    "attempts": 0
+  },
+  "running_workers": 4,
+  "stub_stats": {
+    "billed_calls": 0,
+    "admitted_calls": 0,
+    "current_in_flight": 0,
+    "max_in_flight": 0,
+    "server_error_calls": 0,
+    "over_capacity_calls": 0,
+    "successful_calls": 0,
+    "disconnected_calls": 0
+  },
+  "reset_after_evidence_saved": true
+}

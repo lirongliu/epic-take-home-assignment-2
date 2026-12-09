@@ -1,0 +1,11 @@
+{
+  "checks": [
+    {
+      "name": "paired_control_configuration",
+      "passed": true,
+      "reason": "Same corpora/settings from fresh state; only fault execution injects SIGKILL"
+    }
+  ],
+  "explanation": "Control billed 1045; fault billed 1046; delta +1. The delta decomposes into these server outcomes: {'successful_calls': 0, 'server_error_calls': 0, 'over_capacity_calls': 0, 'disconnected_calls': 1}. Control accounting: {'known_responses': 1045, 'unknown_attempts': 0, 'billed_without_recorded_response': 0, 'unbilled_reservations': 0, 'problems': [], 'successful_calls_without_saved_result': 0}. Fault accounting: {'known_responses': 1045, 'unknown_attempts': 1, 'billed_without_recorded_response': 1, 'unbilled_reservations': 0, 'problems': [], 'successful_calls_without_saved_result': 0}. Successful calls without a saved result represent repeated/lost successful work; disconnected calls remain billed. Reservations without a recorded HTTP response remain individually uncertain, even when aggregate counters reveal how many were billed.",
+  "passed": true
+}
